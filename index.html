@@ -160,6 +160,7 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 18p
 /* ====== EDIT HERE ====== */
 const START = '2026-12-16';   // Day 1 unlocks at 12:00 AM Eastern on this date (YYYY-MM-DD)
 const TZ = 'America/New_York';
+const OPEN_UP_TO = 5;   // highest day allowed to open; set to 7 to release Days 6 and 7
 const SKOOL = 'https://www.skool.com/purple-light-lounge-6229/about?ref=39f9b95e06a4444aa7ff6d4e9c530e9f';
 const DL = id=>'https://drive.google.com/uc?export=download&id='+id;
 const CAL = 'https://calendly.com/spyzynski22';
@@ -240,7 +241,7 @@ function nyNow(){
 }
 const [sy,sm,sd]=START.split('-').map(Number);
 const startUTC=Date.UTC(sy,sm-1,sd);
-function unlockedCount(){const n=nyNow();const diff=Math.floor((Date.UTC(n.year,n.month-1,n.day)-startUTC)/864e5);return Math.max(0,Math.min(7,diff+1))}
+function unlockedCount(){const n=nyNow();const diff=Math.floor((Date.UTC(n.year,n.month-1,n.day)-startUTC)/864e5);return Math.max(0,Math.min(7,OPEN_UP_TO,diff+1))}
 const dateLabel=i=>new Date(startUTC+i*864e5).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
 
 let unlocked=unlockedCount();
@@ -260,6 +261,7 @@ function tick(){
   const n=nyNow();const u=unlockedCount();
   if(u!==unlocked){unlocked=u;render()}
   if(u>=7){$('countdown').textContent='All open';$('cdLabel').textContent='enjoy every gift';return}
+  if(u>=OPEN_UP_TO){$('countdown').textContent='Soon ✨';$('cdLabel').textContent=`Day ${u+1} is on its way`;return}
   let ms;
   if(u===0){ms=startUTC-Date.UTC(n.year,n.month-1,n.day,n.hour,n.minute,n.second)}
   else ms=(86400-(n.hour*3600+n.minute*60+n.second))*1000;
@@ -314,7 +316,7 @@ function closeModal(){$('veil').classList.remove('on');if(lastBtn){const b=docum
 
 $('grid').addEventListener('click',e=>{
   const b=e.target.closest('.gift');if(!b)return;const i=+b.dataset.i;
-  if(i>=unlocked){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`Patience, love 💜 Day ${i+1} opens ${dateLabel(i)} at midnight Eastern.`);return}
+  if(i>=unlocked){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(i>=OPEN_UP_TO?`Day ${i+1} is coming soon 💜 Stay tuned in the Lounge.`:`Patience, love 💜 Day ${i+1} opens ${dateLabel(i)} at midnight Eastern.`);return}
   const r=b.querySelector('.box').getBoundingClientRect();
   burst(r.left+r.width/2,r.top+r.height/3);
   if(!opened.includes(i)){opened.push(i);save();b.classList.replace('ready','open');const tg=b.querySelector('.tag');if(tg)tg.textContent='Opened';$('opened').textContent=`${opened.length} of 7`}
